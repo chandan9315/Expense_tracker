@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+
+
+<div class="container">
+<h2>Add Expense</h2>
+
+<form action="/add" method="POST">
+    Amount: <input name="amount"><br><br>
+    Category: <input name="category"><br><br>
+    Description: <input name="desc"><br><br>
+    <button>Add</button>
+</form>
+</div>
+
+<hr>
+
+<h2>All Expenses</h2>
+
+<table border="1">
+<tr>
+<th>ID</th>
+<th>Amount</th>
+<th>Category</th>
+<th>Description</th>
+</tr>
+
+{% for e in expenses %}
+<tr>
+<td>{{e[0]}}</td>
+<td>{{e[3]}}</td>
+<td>{{e[4]}}</td>
+<td>{{e[5]}}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>

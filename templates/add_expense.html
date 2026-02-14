@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Expense</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .container {
+            width: 380px;
+            margin: 70px auto;
+            padding: 25px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+        h2 { text-align: center; color: #6a040f; }
+        input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; }
+        button { width: 100%; padding: 10px; background: #6a040f; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #9d0208; }
+        a { text-decoration: none; color: #9d0208; }
+        p { text-align:center; color:#6a040f; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Add Expense</h2>
+    <form method="POST">
+        <input type="number" name="amount" placeholder="Amount" required>
+        <input type="text" name="category" placeholder="Category" required>
+        <input type="text" name="description" placeholder="Description">
+        <input type="date" name="date" required>
+        <button type="submit">Add Expense</button>
+    </form>
+    <p><a href="/dashboard">Back to Dashboard</a></p>
+</div>
+
+</body>
+</html>
+

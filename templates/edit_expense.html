@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Expense</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('https://images.unsplash.com/photo-1485217988980-11786ced9454?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .container {
+            width: 380px;
+            margin: 70px auto;
+            padding: 25px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+        h2 { text-align:center; color:#6f00ff; }
+        input {
+            width:100%;
+            padding:10px;
+            margin:8px 0;
+            border-radius:6px;
+            border:1px solid #ccc;
+        }
+        button {
+            width:100%;
+            padding:10px;
+            background:#6f00ff;
+            color:white;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:16px;
+        }
+        button:hover { background:#9d00ff; }
+        a { text-decoration:none; color:#9d00ff; }
+        p { text-align:center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Edit Expense</h2>
+
+    {% if row %}
+    <form method="POST">
+        <input type="number" name="amount" value="{{ row[2] }}" required>
+        <input type="text" name="category" value="{{ row[3] }}" required>
+        <input type="text" name="description" value="{{ row[4] }}">
+        <input type="date" name="date" value="{{ row[5] }}">
+        <button type="submit">Update Expense</button>
+    </form>
+    {% else %}
+        <p>Expense not found.</p>
+    {% endif %}
+
+    <p><a href="/dashboard">Back to Dashboard</a></p>
+</div>
+
+</body>
+</html>
+
+
+

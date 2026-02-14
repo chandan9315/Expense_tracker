@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .topbar {
+            background:#ff7f50;
+            color:white;
+            padding:15px;
+            text-align:right;
+        }
+        .topbar a { color:white; text-decoration:none; margin-left:15px; font-weight:bold; }
+        h2 { text-align:center; color:#ff4500; margin-top:20px; }
+        table {
+            width:90%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            overflow:hidden;
+        }
+        th { background:#ff7f50; color:white; padding:10px; }
+        td { padding:10px; text-align:center; }
+        tr:nth-child(even) { background: #f2f2f2; }
+        .add-btn {
+            display:block;
+            width:180px;
+            margin: 20px auto;
+            text-align:center;
+            padding:10px;
+            background: green;
+            color:white;
+            border-radius:6px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+        .add-btn:hover { background: darkgreen; }
+        a.edit, a.delete { color:#ff4500; font-weight:bold; text-decoration:none; }
+        a.edit:hover { color:#ff6347; }
+        a.delete:hover { color:#b22222; }
+        /* Charts section */
+        .charts {
+            width:90%;
+            margin: 40px auto;
+            background: rgba(255,255,255,0.95);
+            padding:20px;
+            border-radius:10px;
+            text-align:center;
+        }
+        .charts h3 {
+            color:#ff4500;
+            margin-bottom:15px;
+        }
+        .charts img {
+            max-width:600px;
+            margin:20px 0;
+            border:2px solid #ff7f50;
+            border-radius:8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    Dashboard | <a href="/logout">Logout</a>
+</div>
+
+<h2>Your Expenses</h2>
+
+<table>
+<tr>
+<th>Amount</th>
+<th>Category</th>
+<th>Description</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+
+{% for row in expenses %}
+<tr>
+<td>{{ row[2] }}</td>
+<td>{{ row[3] }}</td>
+<td>{{ row[4] }}</td>
+<td>{{ row[5] }}</td>
+<td>
+    <a class="edit" href="/edit/{{ row[0] }}">Edit</a> |
+    <a class="delete" href="/delete/{{ row[0] }}">Delete</a>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+<a href="/add_expense" class="add-btn">+ Add Expense</a>
+
+<!-- Charts Section -->
+<div class="charts">
+    <h3>Category-wise Expenses</h3>
+    <img src="{{ url_for('static', filename='category_chart.png') }}" alt="Category Chart">
+
+    <h3>Monthly Expenses</h3>
+    <img src="{{ url_for('static', filename='monthly_chart.png') }}" alt="Monthly Chart">
+
+    <h3>Daily Expenses</h3>
+    <img src="{{ url_for('static', filename='daily_chart.png') }}" alt="Daily Chart">
+</div>
+
+</body>
+</html>
+
+
+
+
+
+
+
