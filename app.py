@@ -1,5 +1,7 @@
-from flask import Flask, render_template, request, redirect, session, url_for
+from flask import Flask, render_template, request, redirect, session
 import mysql.connector
+import matplotlib
+matplotlib.use('Agg')  
 import matplotlib.pyplot as plt
 import os
 from datetime import datetime
@@ -59,40 +61,30 @@ def login():
 
     return render_template("login.html")
 
-# ---------- DASHBOARD ----------
-@app.route('/dashboard')
-def dashboard():
-    if 'user_id' not in session:
-        return redirect('/login')
+# ---------- CHART GENERATOR ----------
+def generate_charts(user_id):
 
-    user_id = session['user_id']
-
-    # Fetch all user expenses
-    cursor.execute("SELECT * FROM expenses WHERE user_id=%s ORDER BY date ASC", (user_id,))
-    expenses = cursor.fetchall()
-
-    # Ensure static folder exists
     if not os.path.exists("static"):
         os.makedirs("static")
 
-    # ----- Category-wise Pie Chart -----
+    # CATEGORY PIE CHART
     cursor.execute("SELECT category, SUM(amount) FROM expenses WHERE user_id=%s GROUP BY category", (user_id,))
     data = cursor.fetchall()
     if data:
         categories = [row[0] for row in data]
         amounts = [row[1] for row in data]
         plt.figure(figsize=(6,6))
-        plt.pie(amounts, labels=categories, autopct='%1.1f%%', startangle=90, colors=plt.cm.tab20.colors)
+        plt.pie(amounts, labels=categories, autopct='%1.1f%%', startangle=90)
         plt.title("Expenses by Category")
         plt.savefig("static/category_chart.png")
         plt.close()
 
-    # ----- Monthly Expenses Bar Chart -----
+    # MONTHLY BAR CHART
     cursor.execute("""
-        SELECT MONTH(date), SUM(amount) 
-        FROM expenses 
-        WHERE user_id=%s 
-        GROUP BY MONTH(date) 
+        SELECT MONTH(date), SUM(amount)
+        FROM expenses
+        WHERE user_id=%s
+        GROUP BY MONTH(date)
         ORDER BY MONTH(date)
     """, (user_id,))
     data = cursor.fetchall()
@@ -100,19 +92,19 @@ def dashboard():
         months = [datetime(2026, row[0], 1).strftime('%b') for row in data]
         amounts = [row[1] for row in data]
         plt.figure(figsize=(8,4))
-        plt.bar(months, amounts, color='skyblue')
+        plt.bar(months, amounts)
         plt.title("Monthly Expenses")
         plt.xlabel("Month")
-        plt.ylabel("Total Amount")
+        plt.ylabel("Amount")
         plt.savefig("static/monthly_chart.png")
         plt.close()
 
-    # ----- Daily Expenses Line Chart -----
+    # DAILY LINE CHART
     cursor.execute("""
-        SELECT date, SUM(amount) 
-        FROM expenses 
-        WHERE user_id=%s 
-        GROUP BY date 
+        SELECT date, SUM(amount)
+        FROM expenses
+        WHERE user_id=%s
+        GROUP BY date
         ORDER BY date
     """, (user_id,))
     data = cursor.fetchall()
@@ -120,20 +112,37 @@ def dashboard():
         dates = [row[0] for row in data]
         amounts = [row[1] for row in data]
         plt.figure(figsize=(8,4))
-        plt.plot(dates, amounts, marker='o', linestyle='-', color='green')
+        plt.plot(dates, amounts, marker='o')
         plt.title("Daily Expenses")
-        plt.xlabel("Date")
-        plt.ylabel("Amount")
         plt.xticks(rotation=45)
         plt.tight_layout()
         plt.savefig("static/daily_chart.png")
         plt.close()
+
+# ---------- DASHBOARD ----------
+@app.route('/dashboard')
+def dashboard():
+
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    user_id = session['user_id']
+
+    cursor.execute(
+        "SELECT * FROM expenses WHERE user_id=%s ORDER BY date DESC",
+        (user_id,)
+    )
+    expenses = cursor.fetchall()
+
+    # Generate charts ONLY when dashboard opens
+    generate_charts(user_id)
 
     return render_template('dashboard.html', expenses=expenses)
 
 # ---------- ADD EXPENSE ----------
 @app.route('/add_expense', methods=['GET','POST'])
 def add_expense():
+
     if request.method == 'POST':
         user_id = session.get('user_id')
         amount = request.form['amount']
@@ -150,31 +159,33 @@ def add_expense():
 
     return render_template('add_expense.html')
 
-# ---------- DELETE EXPENSE ----------
+# ---------- DELETE ----------
 @app.route('/delete/<int:id>')
 def delete(id):
     cursor.execute("DELETE FROM expenses WHERE id=%s", (id,))
     conn.commit()
     return redirect('/dashboard')
 
-# ---------- EDIT EXPENSE ----------
+# ---------- EDIT ----------
 @app.route('/edit/<int:id>', methods=['GET','POST'])
 def edit(id):
+
     if request.method == 'POST':
         amount = request.form['amount']
         category = request.form['category']
         description = request.form['description']
+        date=request.form['date']
 
         cursor.execute(
             "UPDATE expenses SET amount=%s, category=%s, description=%s WHERE id=%s",
-            (amount, category, description, id)
+            (amount, category, description,id)
         )
         conn.commit()
         return redirect('/dashboard')
 
     cursor.execute("SELECT * FROM expenses WHERE id=%s", (id,))
-    data = cursor.fetchone()
-    return render_template('edit_expense.html', data=data)
+    row= cursor.fetchone()
+    return render_template('edit_expense.html', row=row)
 
 # ---------- LOGOUT ----------
 @app.route('/logout')
@@ -183,5 +194,6 @@ def logout():
     return redirect('/login')
 
 if __name__ == "__main__":
-    app.run(debug=True) 
+    app.run(debug=True)
+
 
